@@ -35,6 +35,69 @@ st.markdown("""
     </style>
 """, unsafe_allow_html=True)
 
+# --- FOOTER + FEEDBACK (defined once, called wherever the page can end) ---
+def render_footer():
+    # Horizontal line to separate content from the footer
+    st.markdown("---")
+
+    # Feedback section
+    st.markdown("### 📬 Feedback & Suggestions")
+    st.write("Have a suggestion or found a bug? Let me know!")
+
+    # Simple HTML form that posts to Formspree (replace YOUR_FORMSPREE_ID)
+    components.html(
+        """
+        <form action="https://formspree.io/f/xljnrjyz" method="POST" target="_blank" style="
+            font-family: 'Calibri', sans-serif;
+            background-color: transparent;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #444;
+        ">
+            <label style="display: block; margin-bottom: 5px;">Your Email:</label>
+            <input type="email" name="email" required style="width: 100%; padding: 8px; margin-bottom: 15px; border-radius: 5px; border: 1px solid #555; background-color: #262730; color:white; box-sizing: border-box;">
+
+            <label style="display: block; margin-bottom: 5px;">Your Suggestion:</label>
+            <textarea name="message" required style="width: 100%; padding: 8px; margin-bottom: 15px; border-radius: 5px; border: 1px solid #555; height: 80px; background-color: #262730; color:white; box-sizing: border-box;"></textarea>
+
+            <button type="submit" style="
+                background-color: #ff4b4b;
+                color: white;
+                padding: 10px 20px;
+                border: none;
+                border-radius: 5px;
+                cursor: pointer;
+                font-weight: bold;
+                width: 100%;
+            ">Send Suggestion</button>
+        </form>
+        """,
+        height=350,
+    )
+
+    # Credit line
+    st.markdown(
+        """
+        <div style="text-align: center; color: #888; font-size: 0.8rem; padding-bottom: 20px;">
+            <p>
+                Developed by
+                <a href="https://github.com/aryav-singh/" target="_blank"
+                    style="color: #888; text-decoration: bold;">
+                    <b>Aryav Singh</b>
+                </a>
+            </p> 
+            <p>
+                <a href="https://github.com/aryav-singh/ISS-Tracker-and-Pass-Predictor/" target="_blank"
+                    style="color: #888; text-decoration: bold;">
+                    Project Portfolio: ISS Tracker and Pass Predictor
+                </a>
+            </p>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
+
 @st.cache_resource(ttl=6 * 3600) 
 def get_satellites():
     return tracker.load_satellites()
@@ -53,6 +116,7 @@ try:
 except Exception as e:
     st.error(f"Could not load orbit data: {e}. Save the CelesTrak TLE text as stations.tle "
              "in the project folder, then reload this page.")
+    render_footer()
     st.stop() 
 
 eph = get_ephemeris()
@@ -135,6 +199,7 @@ if input_mode == "Search by City":
 
     if not st.session_state.selected_loc:
         st.info("Start typing a city name above to search for passes...")
+        render_footer()
         st.stop()
 
     lat = st.session_state.selected_loc["lat"]
@@ -151,6 +216,7 @@ else:
     
     if lat is None or lon is None:
         st.info("Please enter both latitude and longitude coordinates above...")
+        render_footer()
         st.stop()
     
     resolved_address = f"Custom Coordinates ({lat:.2f}°, {lon:.2f}°)"
@@ -184,8 +250,6 @@ only_visible = st.checkbox("Only visible passes", value=True)
 tz_name = get_tzf().timezone_at(lat=lat, lng=lon) or "UTC"
 tz = ZoneInfo(tz_name)
 
-passes = tracker.find_passes(sat, lat, lon, eph, days_to_search, min_alt)
-
 # Filter passes while preserving their true absolute index from the full list
 passes = tracker.find_passes(sat, lat, lon, eph, days_to_search, min_alt)
 
@@ -215,6 +279,7 @@ for absolute_idx, p in enumerate(passes):
 
 if not filtered_passes:
     st.info("No passes found for this location with current filters.")
+    render_footer()
     st.stop()
 
 rows = []
@@ -320,3 +385,5 @@ with col2:
     st.subheader("Interactive Ground Track Map")
     fig_map = tracker.plot_plotly_ground_track(sat, lat, lon, resolved_address, selected_pass, period_min, eph=eph)
     st.plotly_chart(fig_map)
+
+render_footer()
