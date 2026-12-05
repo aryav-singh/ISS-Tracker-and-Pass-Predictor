@@ -19,3 +19,4 @@ A real-time International Space Station (ISS) orbital tracker and overhead pass 
 - **Frontend / Deployment:** Streamlit & Streamlit Community Cloud
 - **Orbital Propagation & Mapping:** `Skyfield, Plotly`
 
+Developed by Aryav Singh, aryav.singh.as@gmail.com 
