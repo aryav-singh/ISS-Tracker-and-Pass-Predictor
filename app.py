@@ -136,7 +136,7 @@ st.markdown(
     }
     </style>
     <div class="thick-border-box">
-        <h1 style='margin: 0;'>LIVE ISS TRACKER & PASS PREDICTOR</h1>
+        <h1 style='margin: 0;'>LIVE International Space Station Tracker & Pass Predictor</h1>
     </div>
     """,
     unsafe_allow_html=True
